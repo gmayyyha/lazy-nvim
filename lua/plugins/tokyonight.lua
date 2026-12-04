@@ -5,20 +5,9 @@ return {
 		priority = 1000,
 		opts = {
 			style = "night",
-			light_style = "day",
-			on_colors = function(colors) end,
-			on_highlights = function(hl, colors)
-				-- hl.CursorLineNr = { fg = "#ff9e64" }
-				-- hl.LineNr = { fg = "#7aa2f7" }
-				-- hl.LineNrAbove = { fg = "#7f7f7f" }
-				-- hl.LineNrBelow = { fg = "#666666" }
-				-- hl.Visual = { bg = "#296015" }
-				-- hl.Comment = { fg = "#75985d" }
-			end,
 		},
 		config = function(_, opts)
 			require("tokyonight").setup(opts)
-			vim.opt.termguicolors = true
 			vim.cmd("colorscheme tokyonight")
 		end,
 	},

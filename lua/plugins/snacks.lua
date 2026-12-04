@@ -4,11 +4,9 @@ return {
 	lazy = false,
 	---@type snacks.Config
 	opts = {
-		bigfile = { enabled = false },
 		dashboard = {
 			enabled = true,
 			preset = {
-				pick = nil,
 				---@type snacks.dashboard.Item[]
 				keys = {
 					{
@@ -83,21 +81,13 @@ return {
 		explorer = { enabled = true },
 		indent = { enabled = true },
 		input = { enabled = true },
-		notifier = {
-			enabled = true,
-			timeout = 3000,
-		},
+		notifier = { enabled = true },
 		picker = { enabled = true },
 		quickfile = { enabled = true },
 		scope = { enabled = true },
 		scroll = { enabled = true },
 		statuscolumn = { enabled = true },
 		words = { enabled = true },
-		styles = {
-			notification = {
-				-- wo = { wrap = true } -- Wrap notifications
-			},
-		},
 	},
 	keys = {
 		-- Top Pickers & Explorer
@@ -128,13 +118,6 @@ return {
 				Snacks.picker.command_history()
 			end,
 			desc = "Command History",
-		},
-		{
-			"<leader>n",
-			function()
-				Snacks.picker.notifications()
-			end,
-			desc = "Notification History",
 		},
 		{
 			"<leader>e",
@@ -237,13 +220,6 @@ return {
 			desc = "Git Log File",
 		},
 		-- Grep
-		{
-			"<leader>sb",
-			function()
-				Snacks.picker.lines()
-			end,
-			desc = "Buffer Lines",
-		},
 		{
 			"<leader>sB",
 			function()
@@ -430,11 +406,10 @@ return {
 			desc = "Goto Declaration",
 		},
 		{
-			"gr",
+			"gR",
 			function()
 				Snacks.picker.lsp_references()
 			end,
-			nowait = true,
 			desc = "References",
 		},
 		{
@@ -495,7 +470,7 @@ return {
 			desc = "Select Scratch Buffer",
 		},
 		{
-			"<leader>n",
+			"<leader>sn",
 			function()
 				Snacks.notifier.show_history()
 			end,

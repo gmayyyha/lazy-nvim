@@ -5,7 +5,11 @@ return {
 		"echasnovski/mini.ai",
 		version = "*",
 		config = function()
-			require("mini.ai").setup()
+			require("mini.ai").setup({
+				-- Treesitter provides argument, function-call, and loop text objects.
+				custom_textobjects = { a = false, f = false },
+				mappings = { around_last = "aL", inside_last = "iL" },
+			})
 		end,
 	},
 

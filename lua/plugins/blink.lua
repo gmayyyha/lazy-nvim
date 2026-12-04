@@ -1,6 +1,6 @@
 return {
 	"saghen/blink.cmp",
-	event = { "BufReadPost", "BufNewFile" },
+	event = { "InsertEnter", "CmdlineEnter" },
 	-- optional: provides snippets for the snippet source
 	dependencies = {
 		"rafamadriz/friendly-snippets",
@@ -29,21 +29,20 @@ return {
 		-- C-k: Toggle signature help (if signature.enabled = true)
 		--
 		-- See :h blink-cmp-config-keymap for defining your own keymap
-		--keymap = { ["<CR>"] = { "accept", "fallback" } },
+		keymap = { preset = "enter" },
 
-		appearance = {
-			-- 'mono' (default) for 'Nerd Font Mono' or 'normal' for 'Nerd Font'
-			-- Adjusts spacing to ensure icons are aligned
-			nerd_font_variant = "mono",
-		},
-
-		-- (Default) Only show the documentation popup when manually triggered
+		-- Show completion documentation automatically
 		completion = {
+			trigger = {
+				show_on_keyword = true,
+				show_on_trigger_character = true,
+			},
 			documentation = { auto_show = true },
 			-- Disable auto brackets
 			-- NOTE: some LSPs may add auto brackets themselves anyway
 			accept = { auto_brackets = { enabled = false } },
 			menu = {
+				auto_show = true,
 				draw = {
 					-- We don't need label_description now because label and label_description are already
 					-- combined together in label by colorful-menu.nvim.
@@ -80,9 +79,11 @@ return {
 			},
 		},
 
-		signature = { enabled = true },
+		cmdline = {
+			completion = { menu = { auto_show = true } },
+		},
 
-		fuzzy = { implementation = "prefer_rust_with_warning" },
+		signature = { enabled = true },
 	},
 	opts_extend = {
 		"sources.default",

@@ -11,9 +11,6 @@ end
 return {
 	"olimorris/codecompanion.nvim",
 	opts = {
-		opts = {
-			language = "english",
-		},
 		prompt_library = {
 			-- Prefer buffer selection in chat instead of inline
 			["Buffer selection"] = {
@@ -383,8 +380,9 @@ return {
 						role = "user",
 						contains_code = true,
 						content = function(context)
-							buffer = "#{buffer}\n"
-							tools = "@{cmd_runner} @{files} @{insert_edit_into_file}\n"
+							local buffer = "#{buffer}\n"
+							local tools =
+								"@{cmd_runner} @{files} @{insert_edit_into_file}\n"
 							return buffer
 								.. tools
 								.. require("codecompanion.helpers.actions").get_code(

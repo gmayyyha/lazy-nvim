@@ -114,7 +114,6 @@ return {
 			--                      require("none-ls.diagnostics.flake8"),
 
 			nl.builtins.diagnostics.mypy,
-			nl.builtins.formatting.black,
 
 			nl.builtins.formatting.stylua,
 			nl.builtins.formatting.prettier,

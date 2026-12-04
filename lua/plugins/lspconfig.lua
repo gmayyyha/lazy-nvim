@@ -25,30 +25,16 @@ return {
 					-- See `:help vim.lsp.*`
 					local opts = { buffer = ev.buf, silent = true }
 
-					-- set keybinds
-					opts.desc = "Show LSP references"
-					keymap.set("n", "gR", vim.lsp.buf.references, opts) -- show definitions, references
-
-					opts.desc = "Go to LSP definition"
-					keymap.set("n", "gD", vim.lsp.buf.declaration, opts) -- go to definition
-
-					opts.desc = "Show LSP definitions"
-					keymap.set("n", "gd", vim.lsp.buf.definition, opts) -- show definitions
-
-					opts.desc = "Show LSP implementation"
-					keymap.set("n", "gi", vim.lsp.buf.implementation, opts) -- show implementations
-
-					opts.desc = "Show LSP type definitions"
-					keymap.set("n", "gt", vim.lsp.buf.type_definition, opts) -- show type definitions
-
+					-- Code
 					opts.desc = "See available code actions"
 					keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, opts) -- see available code actions
 
 					opts.desc = "Smart rename"
 					keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts) -- smart rename
 
+					-- Diagnostics and location list
 					opts.desc = "Show buffer diagnostics"
-					keymap.set("n", "<leader>D", function()
+					keymap.set("n", "<leader>xb", function()
 						vim.diagnostic.setloclist({
 							open = true, -- 自动打开位置列表窗口
 							-- severity = vim.diagnostic.severity.WARN, -- 可选: 只显示警告及以上级别
@@ -57,27 +43,10 @@ return {
 					end, opts) -- show diagnostics
 
 					opts.desc = "Open location list"
-					keymap.set("n", "<leader>lo", "<cmd>lopen<CR>", opts)
+					keymap.set("n", "<leader>xo", "<cmd>lopen<CR>", opts)
 
 					opts.desc = "Close location list"
-					keymap.set("n", "<leader>lc", "<cmd>lclose<CR>", opts)
-
-					opts.desc = "Show line diagnostics"
-					keymap.set("n", "<leader>dl", function()
-						vim.diagnostic.open_float(nil, {
-							scope = "line", -- "cursor" 仅光标位置, "line" 整行
-							focusable = true, -- 使浮动窗口可聚焦以便滚动
-							source = "if_multiple", -- "always", "if_multiple", "never" (是否显示诊断来源)
-							header = "", -- 可选: 自定义浮动窗口头部
-							border = "rounded", -- 可选: 边框样式，如 "none", "single", "double", "rounded"
-							-- format = function(diagnostic) -- 可选: 自定义每个诊断条目的显示格式
-							--   return string.format("[%s] %s (%s)", diagnostic.severity, diagnostic.message, diagnostic.source)
-							-- end,
-						})
-					end, opts) -- show diagnostics
-
-					opts.desc = "Show document diagnostics"
-					keymap.set("n", "K", vim.lsp.buf.hover, opts) -- show documentation
+					keymap.set("n", "<leader>xc", "<cmd>lclose<CR>", opts)
 
 					opts.desc = "Restart LSP"
 					keymap.set("n", "<leader>rs", ":LspRestart<CR>", opts) -- restart LSP
@@ -124,7 +93,6 @@ return {
 			vim.lsp.config("gopls", {
 				capabilities = capabilities,
 				on_attach = on_attach,
-				cmd = { "gopls" },
 				settings = {
 					gopls = {
 						completeUnimported = true,
@@ -148,7 +116,14 @@ return {
 					-- "--clang-tidy",
 					-- "--completion-style=detailed",
 				},
-				filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
+			})
+
+			vim.lsp.config("ts_ls", {
+				capabilities = capabilities,
+			})
+
+			vim.lsp.config("rust_analyzer", {
+				root_markers = { "Cargo.toml" },
 			})
 		end,
 	},

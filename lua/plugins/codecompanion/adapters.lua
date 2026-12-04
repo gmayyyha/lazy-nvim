@@ -1,3 +1,41 @@
+--- Local OpenAI-compatible server.
+local function local_openai_api_key()
+	if vim.env.LOCAL_OPENAI_API_KEY then
+		return vim.env.LOCAL_OPENAI_API_KEY
+	end
+
+	local env_file = vim.fn.stdpath("config") .. "/.env"
+	if vim.fn.filereadable(env_file) == 0 then
+		return nil
+	end
+
+	for _, line in ipairs(vim.fn.readfile(env_file)) do
+		local key = line:match("^LOCAL_OPENAI_API_KEY%s*=%s*(.+)$")
+		if key then
+			return key
+		end
+	end
+end
+
+local function local_openai_fn()
+	return require("codecompanion.adapters").extend("openai_compatible", {
+		name = "local_openai",
+		formatted_name = "Local OpenAI",
+		env = {
+			url = "http://127.0.0.1:18789/v1",
+			chat_url = "/chat/completions",
+			models_endpoint = "/models",
+			api_key = local_openai_api_key,
+		},
+		schema = {
+			model = {
+				default = "jev/auto",
+				choices = { "jev/auto" },
+			},
+		},
+	})
+end
+
 --- Anthropic config for CodeCompanion.
 local anthropic_fn = function()
 	local anthropic_config = {
@@ -68,6 +106,7 @@ end
 
 local supported_adapters = {
 	http = {
+		local_openai = local_openai_fn,
 		anthropic = anthropic_fn,
 		openai = openai_fn,
 		gemini = gemini_fn,
@@ -91,9 +130,9 @@ return {
 	"olimorris/codecompanion.nvim",
 	opts = {
 		adapters = supported_adapters,
-		strategies = {
+		interactions = {
 			chat = {
-				adapter = "gemini",
+				adapter = "local_openai",
 
 				slash_commands = {
 					["buffer"] = {
@@ -103,11 +142,8 @@ return {
 					},
 
 					["file"] = {
-						callback = "strategies.chat.slash_commands.file",
-						description = "Select a file using fzf_lua",
 						opts = {
 							provider = "snacks", -- default|telescope|mini_pick|fzf_lua
-							contains_code = true,
 						},
 					},
 
@@ -124,9 +160,8 @@ return {
 					},
 				},
 			},
-			inline = { adapter = "gemini" },
-			agent = { adapter = "gemini" },
-			cmd = { adapter = "gemini" },
+			inline = { adapter = "local_openai" },
+			cmd = { adapter = "local_openai" },
 		},
 	},
 }

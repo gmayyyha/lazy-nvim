@@ -4,8 +4,12 @@ return {
 		optional = true,
 		opts = {
 			spec = {
-				{ "<leader>a", group = "codecompanion", mode = { "n", "v" } },
-				{ "<localleader>a", group = "codecompanion", mode = { "n", "v" } },
+				{
+					"<leader>a",
+					group = "codecompanion",
+					icon = { icon = " ", color = "azure" },
+					mode = { "n", "v" },
+				},
 			},
 		},
 	},
@@ -20,132 +24,54 @@ return {
 				ft = { "markdown", "codecompanion" },
 			},
 		},
-
 		cmd = {
 			"CodeCompanion",
 			"CodeCompanionChat",
 			"CodeCompanionActions",
 			"CodeCompanionAdd",
 			"CodeCompanionLoad",
+			"CodeCompanionHistory",
+			"CodeCompanionSummaries",
 		},
-
 		keys = {
 			{
 				"<leader>aa",
-				":CodeCompanionActions<cr>",
+				"<cmd>CodeCompanionActions<CR>",
 				mode = { "n", "v" },
-				desc = "Code Companion Actions",
+				desc = "Action palette",
 			},
-			{ "<leader>ac", ":CodeCompanionChat<cr>", mode = { "n", "v" }, desc = "Code Companion Chat" },
-			{
-				"<leader>ad",
-				":CodeCompanion /doc<cr>",
-				mode = { "v" },
-				desc = "Code Companion Documentation",
-			},
-			{ "<leader>ae", ":CodeCompanionChat Add<cr>", mode = { "v" }, desc = "Code Companion Add" },
-			{ "<leader>af", ":CodeCompanion /fix<cr>", mode = { "v" }, desc = "Code Companion Fix" },
+			{ "<leader>ac", "<cmd>CodeCompanionChat<CR>", mode = { "n", "v" }, desc = "New chat" },
+			{ "<leader>ad", "<cmd>CodeCompanion /doc<CR>", mode = "v", desc = "Add documentation" },
+			{ "<leader>ae", "<cmd>CodeCompanionChat Add<CR>", mode = "v", desc = "Add selection to chat" },
+			{ "<leader>af", "<cmd>CodeCompanion /fix<CR>", mode = "v", desc = "Fix selection" },
 			{
 				"<leader>ag",
-				":CodeCompanion /scommit<cr>",
+				"<cmd>CodeCompanion /scommit<CR>",
 				mode = { "n", "v" },
-				desc = "Code Companion Commit",
+				desc = "Commit message",
 			},
+			{ "<leader>ah", "<cmd>CodeCompanionHistory<CR>", desc = "Chat history" },
+			{ "<leader>ai", "<cmd>CodeCompanion /agent<CR>", mode = { "n", "v" }, desc = "Agent prompt" },
 			{
-				"<leader>ai",
-				":CodeCompanion /agent<cr>",
+				"<leader>al",
+				"<cmd>CodeCompanion /lsp<CR>",
 				mode = { "n", "v" },
-				desc = "Code Companion Inline Prompt",
+				desc = "Explain LSP diagnostics",
 			},
-			{ "<leader>al", ":CodeCompanion /lsp<cr>", mode = { "n", "v" }, desc = "Code Companion LSP" },
-			{
-				"<leader>an",
-				function()
-					require("codecompanion").chat()
-				end,
-				mode = { "n" },
-				desc = "Code Companion New Chat",
-			},
-			{
-				"<leader>ao",
-				":CodeCompanion /optimize<cr>",
-				mode = { "v" },
-				desc = "Code Companion Refactor",
-			},
-			{ "<leader>ap", ":CodeCompanion /pr<cr>", mode = { "n" }, desc = "Code Companion PR" },
+			{ "<leader>ao", "<cmd>CodeCompanion /optimize<CR>", mode = "v", desc = "Optimize selection" },
+			{ "<leader>ap", "<cmd>CodeCompanion /pr<CR>", desc = "Pull request" },
 			{
 				"<leader>as",
-				":CodeCompanion /spell<cr>",
+				"<cmd>CodeCompanion /spell<CR>",
 				mode = { "n", "v" },
-				desc = "Code Companion Spell",
+				desc = "Correct grammar",
 			},
-
-			{ "<leader>at", ":CodeCompanionChat Toggle<CR>", desc = "Codecompanion toggle" },
-			{
-				"<C-a>",
-				"<cmd>CodeCompanionActions<CR>",
-				desc = "Open the action palette",
-				mode = { "n", "v" },
-			},
+			{ "<leader>at", "<cmd>CodeCompanionChat Toggle<CR>", desc = "Toggle chat" },
 		},
-
 		init = function()
 			vim.cmd([[cab cc CodeCompanion]])
 			require("plugins.codecompanion.utils.spinner"):init()
 		end,
-
-		opts = {
-			opts = {
-				-- Set debug logging
-				show_defaults = true,
-				log_level = "DEBUG",
-			},
-			interactions = {
-				chat = {
-					opts = {
-						goto_file_action = "edit",
-						system_prompt = function()
-							return "You are a world class programming AI assistant. Help the user with their coding tasks."
-						end,
-					},
-					roles = {
-						user = "",
-						llm = function(adapter)
-							return "  " .. adapter.formatted_name
-						end,
-					},
-					keymaps = {
-						clear = { modes = { n = "<C-x>" } },
-						next_chat = { modes = { n = "<A-l>" } },
-						previous_chat = { modes = { n = "<A-h>" } },
-						regenerate = { modes = { n = "<localleader>r" } },
-						stop = { modes = { n = "q" } },
-						codeblock = { modes = { n = "<localleader>c" } },
-						yank_code = { modes = { n = "<localleader>y" } },
-						pin = { modes = { n = "<localleader>p" } },
-						watch = { modes = { n = "<localleader>w" } },
-						change_adapter = { modes = { n = "<localleader>a" } },
-						fold_code = { modes = { n = "<localleader>f" } },
-						debug = { modes = { n = "<localleader>d" } },
-						system_prompt = { modes = { n = "<localleader>s" } },
-					},
-				},
-			},
-			display = {
-				chat = {
-					show_settings = false,
-				},
-				action_palette = {
-					provider = "default", -- default|telescope|mini_pick
-				},
-				diff = {
-					enabled = true,
-				},
-			},
-		},
-
-		config = function(_, opts)
-			require("codecompanion").setup(opts)
-		end,
+		config = true,
 	},
 }

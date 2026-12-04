@@ -9,7 +9,7 @@ return {
 				vim.keymap.set(mode, l, r, { buffer = bufnr, desc = desc })
 			end
 
-			-- Navigationq
+			-- Navigation
 			map("n", "]h", gs.next_hunk, "Next git hunk")
 			map("n", "[h", gs.prev_hunk, "Prev git hunk")
 
@@ -28,7 +28,7 @@ return {
 
 			map("n", "<leader>hu", gs.undo_stage_hunk, "Undo stage hunk")
 
-			map("n", "<leader>hp", gs.prev_hunk, "Preview hunk")
+			map("n", "<leader>hp", gs.preview_hunk, "Preview hunk")
 
 			map("n", "<leader>hb", function()
 				gs.blame_line({ full = true })

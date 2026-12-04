@@ -1,189 +1,136 @@
 return {
 	"nvim-treesitter/nvim-treesitter-textobjects",
-	lazy = true,
+	branch = "main",
+	event = { "BufReadPre", "BufNewFile" },
+	dependencies = { "nvim-treesitter/nvim-treesitter" },
+	init = function()
+		-- Disable built-in ftplugin mappings to avoid shadowing textobject motions (e.g. ]m/[m in python/ruby/rust)
+		vim.g.no_plugin_maps = true
+	end,
 	config = function()
 		require("nvim-treesitter-textobjects").setup({
-			select = {
-				enable = true,
-
-				-- Automatically jump forward to textobj, similar to targets.vim
-				lookahead = true,
-
-				keymaps = {
-					-- You can use the capture groups defined in textobjects.scm
-					["a="] = {
-						query = "@assignment.outer",
-						desc = "Select outer part of an assignment",
-					},
-					["i="] = {
-						query = "@assignment.inner",
-						desc = "Select inner part of an assignment",
-					},
-					["l="] = {
-						query = "@assignment.lhs",
-						desc = "Select left hand side of an assignment",
-					},
-					["r="] = {
-						query = "@assignment.rhs",
-						desc = "Select right hand side of an assignment",
-					},
-
-					-- works for javascript/typescript files (custom capture I created in after/queries/ecma/textobjects.scm)
-					["a:"] = {
-						query = "@property.outer",
-						desc = "Select outer part of an object property",
-					},
-					["i:"] = {
-						query = "@property.inner",
-						desc = "Select inner part of an object property",
-					},
-					["l:"] = {
-						query = "@property.lhs",
-						desc = "Select left part of an object property",
-					},
-					["r:"] = {
-						query = "@property.rhs",
-						desc = "Select right part of an object property",
-					},
-
-					["aa"] = {
-						query = "@parameter.outer",
-						desc = "Select outer part of a parameter/argument",
-					},
-					["ia"] = {
-						query = "@parameter.inner",
-						desc = "Select inner part of a parameter/argument",
-					},
-
-					["ai"] = {
-						query = "@conditional.outer",
-						desc = "Select outer part of a conditional",
-					},
-					["ii"] = {
-						query = "@conditional.inner",
-						desc = "Select inner part of a conditional",
-					},
-
-					["al"] = { query = "@loop.outer", desc = "Select outer part of a loop" },
-					["il"] = { query = "@loop.inner", desc = "Select inner part of a loop" },
-
-					["af"] = {
-						query = "@call.outer",
-						desc = "Select outer part of a function call",
-					},
-					["if"] = {
-						query = "@call.inner",
-						desc = "Select inner part of a function call",
-					},
-
-					["am"] = {
-						query = "@function.outer",
-						desc = "Select outer part of a method/function definition",
-					},
-					["im"] = {
-						query = "@function.inner",
-						desc = "Select inner part of a method/function definition",
-					},
-
-					["ac"] = {
-						query = "@class.outer",
-						desc = "Select outer part of a class",
-					},
-					["ic"] = {
-						query = "@class.inner",
-						desc = "Select inner part of a class",
-					},
-				},
-			},
-			swap = {
-				enable = true,
-				swap_next = {
-					["<leader>na"] = "@parameter.inner", -- swap parameters/argument with next
-					["<leader>n:"] = "@property.outer", -- swap object property with next
-					["<leader>nm"] = "@function.outer", -- swap function with next
-				},
-				swap_previous = {
-					["<leader>pa"] = "@parameter.inner", -- swap parameters/argument with prev
-					["<leader>p:"] = "@property.outer", -- swap object property with prev
-					["<leader>pm"] = "@function.outer", -- swap function with previous
-				},
-			},
-			move = {
-				enable = true,
-				set_jumps = true, -- whether to set jumps in the jumplist
-				goto_next_start = {
-					["]f"] = { query = "@call.outer", desc = "Next function call start" },
-					["]m"] = {
-						query = "@function.outer",
-						desc = "Next method/function def start",
-					},
-					["]c"] = { query = "@class.outer", desc = "Next class start" },
-					["]i"] = {
-						query = "@conditional.outer",
-						desc = "Next conditional start",
-					},
-					["]l"] = { query = "@loop.outer", desc = "Next loop start" },
-
-					-- You can pass a query group to use query from `queries/<lang>/<query_group>.scm file in your runtime path.
-					-- Below example nvim-treesitter's `locals.scm` and `folds.scm`. They also provide highlights.scm and indent.scm.
-					["]s"] = {
-						query = "@scope",
-						query_group = "locals",
-						desc = "Next scope",
-					},
-					["]z"] = { query = "@fold", query_group = "folds", desc = "Next fold" },
-				},
-				goto_next_end = {
-					["]F"] = { query = "@call.outer", desc = "Next function call end" },
-					["]M"] = {
-						query = "@function.outer",
-						desc = "Next method/function def end",
-					},
-					["]C"] = { query = "@class.outer", desc = "Next class end" },
-					["]I"] = { query = "@conditional.outer", desc = "Next conditional end" },
-					["]L"] = { query = "@loop.outer", desc = "Next loop end" },
-				},
-				goto_previous_start = {
-					["[f"] = { query = "@call.outer", desc = "Prev function call start" },
-					["[m"] = {
-						query = "@function.outer",
-						desc = "Prev method/function def start",
-					},
-					["[c"] = { query = "@class.outer", desc = "Prev class start" },
-					["[i"] = {
-						query = "@conditional.outer",
-						desc = "Prev conditional start",
-					},
-					["[l"] = { query = "@loop.outer", desc = "Prev loop start" },
-				},
-				goto_previous_end = {
-					["[F"] = { query = "@call.outer", desc = "Prev function call end" },
-					["[M"] = {
-						query = "@function.outer",
-						desc = "Prev method/function def end",
-					},
-					["[C"] = { query = "@class.outer", desc = "Prev class end" },
-					["[I"] = { query = "@conditional.outer", desc = "Prev conditional end" },
-					["[L"] = { query = "@loop.outer", desc = "Prev loop end" },
-				},
-			},
+			select = { lookahead = true },
+			move = { set_jumps = true },
 		})
 
-		local ts_repeat_move = require("nvim-treesitter-textobjects.repeatable_move")
+		local select = require("nvim-treesitter-textobjects.select")
+		local selections = {
+			["a="] = { "@assignment.outer", "Select outer part of an assignment" },
+			["i="] = { "@assignment.inner", "Select inner part of an assignment" },
+			["l="] = { "@assignment.lhs", "Select left hand side of an assignment" },
+			["r="] = { "@assignment.rhs", "Select right hand side of an assignment" },
+			["a:"] = { "@property.outer", "Select outer part of an object property" },
+			["i:"] = { "@property.inner", "Select inner part of an object property" },
+			["l:"] = { "@property.lhs", "Select left part of an object property" },
+			["r:"] = { "@property.rhs", "Select right part of an object property" },
+			["aa"] = { "@parameter.outer", "Select outer part of a parameter/argument" },
+			["ia"] = { "@parameter.inner", "Select inner part of a parameter/argument" },
+			["ai"] = { "@conditional.outer", "Select outer part of a conditional" },
+			["ii"] = { "@conditional.inner", "Select inner part of a conditional" },
+			["al"] = { "@loop.outer", "Select outer part of a loop" },
+			["il"] = { "@loop.inner", "Select inner part of a loop" },
+			["af"] = { "@call.outer", "Select outer part of a function call" },
+			["if"] = { "@call.inner", "Select inner part of a function call" },
+			["am"] = { "@function.outer", "Select outer part of a method/function definition" },
+			["im"] = { "@function.inner", "Select inner part of a method/function definition" },
+			["ac"] = { "@class.outer", "Select outer part of a class" },
+			["ic"] = { "@class.inner", "Select inner part of a class" },
+		}
 
-		-- Repeat movement with ; and ,
-		-- ensure ; goes forward and , goes backward regardless of the last direction
-		vim.keymap.set({ "n", "x", "o" }, ";", ts_repeat_move.repeat_last_move_next)
-		vim.keymap.set({ "n", "x", "o" }, ",", ts_repeat_move.repeat_last_move_previous)
+		for lhs, spec in pairs(selections) do
+			local query, desc = spec[1], spec[2]
+			vim.keymap.set({ "x", "o" }, lhs, function()
+				select.select_textobject(query, "textobjects")
+			end, { desc = desc })
+		end
 
-		-- vim way: ; goes to the direction you were moving.
-		-- vim.keymap.set({ "n", "x", "o" }, ";", ts_repeat_move.repeat_last_move)
-		-- vim.keymap.set({ "n", "x", "o" }, ",", ts_repeat_move.repeat_last_move_opposite)
+		local swap = require("nvim-treesitter-textobjects.swap")
+		local swaps = {
+			["<leader>na"] = { true, "@parameter.inner", "Swap next parameter" },
+			["<leader>n:"] = { true, "@property.outer", "Swap next property" },
+			["<leader>nm"] = { true, "@function.outer", "Swap next function" },
+			["<leader>pa"] = { false, "@parameter.inner", "Swap previous parameter" },
+			["<leader>p:"] = { false, "@property.outer", "Swap previous property" },
+			["<leader>pm"] = { false, "@function.outer", "Swap previous function" },
+		}
 
-		-- Optionally, make builtin f, F, t, T also repeatable with ; and ,
-		vim.keymap.set({ "n", "x", "o" }, "f", ts_repeat_move.builtin_f_expr, { expr = true })
-		vim.keymap.set({ "n", "x", "o" }, "F", ts_repeat_move.builtin_F_expr, { expr = true })
-		vim.keymap.set({ "n", "x", "o" }, "t", ts_repeat_move.builtin_t_expr, { expr = true })
-		vim.keymap.set({ "n", "x", "o" }, "T", ts_repeat_move.builtin_T_expr, { expr = true })
+		for lhs, spec in pairs(swaps) do
+			local query, desc = spec[2], spec[3]
+			local action = spec[1] and swap.swap_next or swap.swap_previous
+			vim.keymap.set("n", lhs, function()
+				action(query)
+			end, { desc = desc })
+		end
+
+		local move = require("nvim-treesitter-textobjects.move")
+		local moves = {
+			["]f"] = { "goto_next_start", "@call.outer", "Next function call start" },
+			["]m"] = { "goto_next_start", "@function.outer", "Next method/function def start" },
+			["]c"] = { "goto_next_start", "@class.outer", "Next class start" },
+			["]i"] = { "goto_next_start", "@conditional.outer", "Next conditional start" },
+			["]l"] = { "goto_next_start", "@loop.outer", "Next loop start" },
+			["]s"] = { "goto_next_start", "@local.scope", "Next scope", "locals" },
+			["]z"] = { "goto_next_start", "@fold", "Next fold", "folds" },
+			["]F"] = { "goto_next_end", "@call.outer", "Next function call end" },
+			["]M"] = { "goto_next_end", "@function.outer", "Next method/function def end" },
+			["]C"] = { "goto_next_end", "@class.outer", "Next class end" },
+			["]I"] = { "goto_next_end", "@conditional.outer", "Next conditional end" },
+			["]L"] = { "goto_next_end", "@loop.outer", "Next loop end" },
+			["[f"] = { "goto_previous_start", "@call.outer", "Prev function call start" },
+			["[m"] = { "goto_previous_start", "@function.outer", "Prev method/function def start" },
+			["[c"] = { "goto_previous_start", "@class.outer", "Prev class start" },
+			["[i"] = { "goto_previous_start", "@conditional.outer", "Prev conditional start" },
+			["[l"] = { "goto_previous_start", "@loop.outer", "Prev loop start" },
+			["[F"] = { "goto_previous_end", "@call.outer", "Prev function call end" },
+			["[M"] = { "goto_previous_end", "@function.outer", "Prev method/function def end" },
+			["[C"] = { "goto_previous_end", "@class.outer", "Prev class end" },
+			["[I"] = { "goto_previous_end", "@conditional.outer", "Prev conditional end" },
+			["[L"] = { "goto_previous_end", "@loop.outer", "Prev loop end" },
+		}
+
+		for lhs, spec in pairs(moves) do
+			local method, query, desc, group = spec[1], spec[2], spec[3], spec[4]
+			vim.keymap.set({ "n", "x", "o" }, lhs, function()
+				move[method](query, group)
+			end, { desc = desc })
+		end
+
+		local repeat_move = require("nvim-treesitter-textobjects.repeatable_move")
+		vim.keymap.set(
+			{ "n", "x", "o" },
+			";",
+			repeat_move.repeat_last_move_next,
+			{ desc = "Repeat last move next" }
+		)
+		vim.keymap.set(
+			{ "n", "x", "o" },
+			",",
+			repeat_move.repeat_last_move_previous,
+			{ desc = "Repeat last move previous" }
+		)
+		vim.keymap.set(
+			{ "n", "x", "o" },
+			"f",
+			repeat_move.builtin_f_expr,
+			{ expr = true, desc = "Move to next char" }
+		)
+		vim.keymap.set(
+			{ "n", "x", "o" },
+			"F",
+			repeat_move.builtin_F_expr,
+			{ expr = true, desc = "Move to prev char" }
+		)
+		vim.keymap.set(
+			{ "n", "x", "o" },
+			"t",
+			repeat_move.builtin_t_expr,
+			{ expr = true, desc = "Move before next char" }
+		)
+		vim.keymap.set(
+			{ "n", "x", "o" },
+			"T",
+			repeat_move.builtin_T_expr,
+			{ expr = true, desc = "Move after prev char" }
+		)
 	end,
 }

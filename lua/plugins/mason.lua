@@ -26,6 +26,7 @@ return {
 				"lua_ls",
 				"ruff",
 				"clangd",
+				"ts_ls",
 			},
 		})
 		mason_tool_installer.setup({

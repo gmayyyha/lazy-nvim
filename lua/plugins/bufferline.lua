@@ -1,6 +1,6 @@
 return {
 	"akinsho/bufferline.nvim",
-	depenndencies = {
+	dependencies = {
 		"nvim-tree/nvim-web-devicons",
 		{ "echasnovski/mini.nvim", version = false },
 	},
@@ -11,17 +11,14 @@ return {
 		bufferline.setup({
 			options = {
 				separator_style = "slant",
-				close_command = "bdelete! %d", -- can be a string | function, | false see "Mouse actions"
 				buffer_close_icon = "󰅖",
-				modified_icon = "●",
-				close_icon = "",
-				left_trunc_marker = "",
-				right_trunc_marker = "",
 				diagnostics = "nvim_lsp",
 			},
 		})
 
 		local keymap = vim.keymap
+
+		-- Buffers
 
 		keymap.set("n", "<C-l>", "<cmd>bnext<CR>", { desc = "Go to next buffer" })
 		keymap.set("n", "<C-h>", "<cmd>bprevious<CR>", { desc = "Go to previous buffer" })
