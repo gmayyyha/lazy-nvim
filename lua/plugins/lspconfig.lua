@@ -399,6 +399,8 @@ return {
 			})
 
 			vim.lsp.config("clangd", {
+				-- Doxygen comments use the normal C/C++ filetypes in Neovim 0.12.
+				filetypes = { "c", "cpp", "objc", "objcpp", "cuda" },
 				cmd = {
 					"clangd",
 					"--background-index",
