@@ -35,7 +35,22 @@ map("v", "<A-j>", ":m '>+1<cr>gv=gv", { desc = "Move Down" })
 map("v", "<A-k>", ":m '<-2<cr>gv=gv", { desc = "Move Up" })
 
 -- Code
-map("n", "<leader>cf", vim.lsp.buf.format, { desc = "Format document with LSP" })
+map({ "n", "x" }, "<leader>cf", function()
+	local bufnr = vim.api.nvim_get_current_buf()
+	local has_dedicated = #vim.lsp.get_clients({
+		bufnr = bufnr,
+		method = "textDocument/formatting",
+	}) > 0 and vim.iter(vim.lsp.get_clients({ bufnr = bufnr, method = "textDocument/formatting" })):any(function(c)
+		return c.name == "null-ls" or c.name == "ruff"
+	end)
+	vim.lsp.buf.format({
+		bufnr = bufnr,
+		timeout_ms = 2000,
+		filter = has_dedicated and function(c)
+			return c.name == "null-ls" or c.name == "ruff"
+		end or nil,
+	})
+end, { desc = "Format buffer/selection" })
 
 -- Diagnostics
 local diagnostic_goto = function(next, severity)

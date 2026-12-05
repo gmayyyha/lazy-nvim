@@ -22,11 +22,21 @@ return {
 		})
 		mason_lspconfig.setup({
 			ensure_installed = {
-				"gopls",
-				"lua_ls",
-				"ruff",
+				"bashls",
 				"clangd",
+				"cssls",
+				"eslint",
+				"gopls",
+				"html",
+				"jsonls",
+				"lua_ls",
+				"marksman",
+				"pyright",
+				"ruff",
+				"rust_analyzer",
+				"taplo",
 				"ts_ls",
+				"yamlls",
 			},
 		})
 		mason_tool_installer.setup({

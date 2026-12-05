@@ -23,6 +23,9 @@ require("lazy").setup({
 	change_detection = {
 		notify = false,
 	},
+	rocks = {
+		enabled = false, -- No installed plugins require LuaRocks.
+	},
 	performance = {
 		rtp = {
 			-- disable some rtp plugins

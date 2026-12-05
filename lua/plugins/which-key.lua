@@ -27,6 +27,7 @@ return {
 				{ "[", group = "prev" },
 				{ "]", group = "next" },
 				{ "g", group = "goto" },
+				{ "ga", group = "calls" },
 				{ "gs", group = "flash" },
 				{ "z", group = "fold" },
 				{

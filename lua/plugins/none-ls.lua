@@ -124,7 +124,7 @@ return {
 			gcc_custom_diagnostics,
 		}
 		nl.setup({
-			debug = true,
+			debug = false,
 			sources = sources,
 		})
 

@@ -19,6 +19,9 @@ opt.list = true -- list mode
 
 opt.undofile = true
 
+-- Preserve buffer-local filetype and highlighting options across sessions.
+opt.sessionoptions:append("localoptions")
+
 opt.wrap = false
 
 -- search settings

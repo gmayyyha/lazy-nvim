@@ -1,3 +1,188 @@
+local parent_scoped_caps = {
+	["local.definition.enum"] = true,
+	["local.definition.field"] = true,
+	["local.definition.function"] = true,
+	["local.definition.macro"] = true,
+	["local.definition.method"] = true,
+	["local.definition.namespace"] = true,
+	["local.definition.type"] = true,
+}
+
+local function has_lsp_method(method, buf)
+	return #vim.lsp.get_clients({ bufnr = buf or 0, method = method }) > 0
+end
+
+local function goto_definition()
+	if has_lsp_method("textDocument/definition") then
+		return Snacks.picker.lsp_definitions()
+	end
+
+	local word = vim.fn.expand("<cword>")
+	if word == "" then
+		return
+	end
+
+	local buf = vim.api.nvim_get_current_buf()
+	local ok, parser = pcall(vim.treesitter.get_parser, buf)
+	if ok and parser then
+		parser:parse(true)
+		local query = vim.treesitter.query.get(parser:lang(), "locals")
+		if query then
+			local cursor = vim.api.nvim_win_get_cursor(0)
+			local cur_row, cur_col = cursor[1] - 1, cursor[2]
+			local fname = vim.api.nvim_buf_get_name(buf)
+
+			local scopes = {}
+			local defs = {}
+			for _, tree in ipairs(parser:trees()) do
+				for id, node, meta in query:iter_captures(tree:root(), buf) do
+					local cap = query.captures[id]
+					if cap == "local.scope" then
+						scopes[node:id()] = node
+					elseif
+						cap:find("^local%.definition")
+						and cap ~= "local.definition.associated"
+					then
+						if vim.treesitter.get_node_text(node, buf) == word then
+							defs[#defs + 1] = { node = node, cap = cap, meta = meta or {} }
+						end
+					end
+				end
+			end
+
+			local function find_enclosing_scope(node, want_parent)
+				local cur = node:parent()
+				local found = nil
+				while cur do
+					if scopes[cur:id()] then
+						if not want_parent or found then
+							return cur
+						end
+						found = cur
+					end
+					cur = cur:parent()
+				end
+				return found
+			end
+
+			local in_scope = {}
+			local all_matches = {}
+			for _, def in ipairs(defs) do
+				local srow, scol, erow, ecol = def.node:range()
+				local on_cursor = (srow == cur_row and scol <= cur_col and cur_col < ecol)
+				if not on_cursor then
+					local want_parent = parent_scoped_caps[def.cap] or false
+					for k, v in pairs(def.meta) do
+						if type(k) == "string" and k:find("%.scope$") and v == "parent" then
+							want_parent = true
+						end
+					end
+					local scope = find_enclosing_scope(def.node, want_parent)
+					local entry = {
+						srow = srow,
+						scol = scol,
+						erow = erow,
+						ecol = ecol,
+						scope_bytes = scope and scope:byte_length() or math.huge,
+					}
+					all_matches[#all_matches + 1] = entry
+					if not scope or vim.treesitter.is_in_node_range(scope, cur_row, cur_col) then
+						in_scope[#in_scope + 1] = entry
+					end
+				end
+			end
+
+			local candidates = #in_scope > 0 and in_scope or all_matches
+			if #candidates > 0 then
+				table.sort(candidates, function(a, b)
+					if a.scope_bytes ~= b.scope_bytes then
+						return a.scope_bytes < b.scope_bytes
+					end
+					if a.srow ~= b.srow then
+						return a.srow < b.srow
+					end
+					return a.scol < b.scol
+				end)
+
+				local unique = {}
+				local seen = {}
+				for _, c in ipairs(candidates) do
+					local key = c.srow .. ":" .. c.scol
+					if not seen[key] then
+						seen[key] = true
+						unique[#unique + 1] = c
+					end
+				end
+
+				if
+					#unique == 1
+					or (#in_scope > 0 and unique[1].scope_bytes < unique[2].scope_bytes)
+				then
+					local target = unique[1]
+					vim.cmd("normal! m'")
+					vim.api.nvim_win_set_cursor(0, { target.srow + 1, target.scol })
+					return
+				end
+
+				local items = {}
+				for _, u in ipairs(unique) do
+					local line_text = vim.api.nvim_buf_get_lines(buf, u.srow, u.srow + 1, false)[1]
+						or ""
+					items[#items + 1] = {
+						buf = buf,
+						file = fname ~= "" and fname or nil,
+						pos = { u.srow + 1, u.scol },
+						end_pos = { u.erow + 1, u.ecol },
+						line = line_text,
+						text = (fname ~= "" and fname or "[Buffer]") .. " " .. line_text,
+					}
+				end
+				return Snacks.picker.pick({
+					title = "Definitions (" .. word .. ")",
+					items = items,
+					format = "file",
+					auto_confirm = true,
+					jump = { tagstack = true, reuse_win = true },
+				})
+			end
+		end
+	end
+
+	local ok_tags, tags = pcall(vim.fn.taglist, "^" .. vim.pesc(word) .. "$")
+	if ok_tags and tags and #tags > 0 then
+		return vim.cmd("tjump " .. word)
+	end
+
+	pcall(vim.cmd, "normal! gd")
+end
+
+local function goto_declaration()
+	if has_lsp_method("textDocument/declaration") then
+		return Snacks.picker.lsp_declarations()
+	end
+	pcall(vim.cmd, "normal! gD")
+end
+
+local function goto_references()
+	if has_lsp_method("textDocument/references") then
+		return Snacks.picker.lsp_references()
+	end
+	if vim.fn.executable("rg") == 1 then
+		return Snacks.picker.grep_word()
+	end
+	local word = vim.fn.expand("<cword>")
+	if word ~= "" then
+		return Snacks.picker.lines({ search = word })
+	end
+end
+
+local function document_symbols()
+	if has_lsp_method("textDocument/documentSymbol") then
+		return Snacks.picker.lsp_symbols()
+	end
+	return Snacks.picker.treesitter()
+end
+
 return {
 	"folke/snacks.nvim",
 	priority = 1000,
@@ -390,30 +575,36 @@ return {
 			end,
 			desc = "Colorschemes",
 		},
-		-- LSP
+		-- LSP & Symbol Navigation
 		{
 			"gd",
-			function()
-				Snacks.picker.lsp_definitions()
-			end,
+			goto_definition,
 			desc = "Goto Definition",
 		},
 		{
 			"gD",
-			function()
-				Snacks.picker.lsp_declarations()
-			end,
+			goto_declaration,
 			desc = "Goto Declaration",
 		},
 		{
 			"gR",
-			function()
-				Snacks.picker.lsp_references()
-			end,
+			goto_references,
+			desc = "References",
+		},
+		{
+			"grr",
+			goto_references,
 			desc = "References",
 		},
 		{
 			"gI",
+			function()
+				Snacks.picker.lsp_implementations()
+			end,
+			desc = "Goto Implementation",
+		},
+		{
+			"gri",
 			function()
 				Snacks.picker.lsp_implementations()
 			end,
@@ -427,11 +618,49 @@ return {
 			desc = "Goto T[y]pe Definition",
 		},
 		{
-			"<leader>ss",
+			"grt",
 			function()
-				Snacks.picker.lsp_symbols()
+				Snacks.picker.lsp_type_definitions()
 			end,
-			desc = "LSP Symbols",
+			desc = "Goto T[y]pe Definition",
+		},
+		{
+			"gai",
+			function()
+				Snacks.picker.lsp_incoming_calls()
+			end,
+			desc = "C[a]lls Incoming",
+		},
+		{
+			"gao",
+			function()
+				Snacks.picker.lsp_outgoing_calls()
+			end,
+			desc = "C[a]lls Outgoing",
+		},
+		{
+			"<leader>ci",
+			function()
+				Snacks.picker.lsp_incoming_calls()
+			end,
+			desc = "Incoming Calls",
+		},
+		{
+			"<leader>co",
+			function()
+				Snacks.picker.lsp_outgoing_calls()
+			end,
+			desc = "Outgoing Calls",
+		},
+		{
+			"gO",
+			document_symbols,
+			desc = "Document Symbols",
+		},
+		{
+			"<leader>ss",
+			document_symbols,
+			desc = "Document Symbols (LSP/Treesitter)",
 		},
 		{
 			"<leader>sS",
@@ -439,6 +668,13 @@ return {
 				Snacks.picker.lsp_workspace_symbols()
 			end,
 			desc = "LSP Workspace Symbols",
+		},
+		{
+			"<leader>sT",
+			function()
+				Snacks.picker.treesitter()
+			end,
+			desc = "Treesitter Symbols",
 		},
 		-- Other
 		{
@@ -591,6 +827,32 @@ return {
 					.option("background", { off = "light", on = "dark", name = "Dark Background" })
 					:map("<leader>ub")
 				Snacks.toggle.inlay_hints():map("<leader>uh")
+				Snacks.toggle({
+					name = "Auto Format on Save",
+					get = function()
+						return vim.g.autoformat ~= false
+					end,
+					set = function(state)
+						vim.g.autoformat = state
+					end,
+				}):map("<leader>uf")
+				Snacks.toggle({
+					name = "Diagnostic Virtual Lines",
+					get = function()
+						return vim.diagnostic.config().virtual_lines ~= false
+					end,
+					set = function(state)
+						vim.diagnostic.config({
+							virtual_lines = state and { current_line = true } or false,
+							virtual_text = {
+								spacing = 4,
+								source = "if_many",
+								prefix = "●",
+								current_line = state and false or nil,
+							},
+						})
+					end,
+				}):map("<leader>uv")
 				Snacks.toggle.indent():map("<leader>ug")
 				Snacks.toggle.dim():map("<leader>uD")
 			end,
