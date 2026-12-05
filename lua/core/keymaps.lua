@@ -57,7 +57,17 @@ local diagnostic_goto = function(next, severity)
 	local go = next and 1 or -1
 	severity = severity and vim.diagnostic.severity[severity] or nil
 	return function()
-		vim.diagnostic.jump({ count = go, float = true, severity = severity })
+		vim.diagnostic.jump({
+			count = go,
+			severity = severity,
+			on_jump = function(_, bufnr)
+				vim.diagnostic.open_float({
+					bufnr = bufnr,
+					scope = "cursor",
+					focus = false,
+				})
+			end,
+		})
 	end
 end
 map("n", "<leader>xx", vim.diagnostic.open_float, { desc = "Line diagnostics" })

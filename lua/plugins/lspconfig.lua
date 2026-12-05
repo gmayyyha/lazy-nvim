@@ -309,7 +309,7 @@ return {
 								"FormatOnSave_" .. ev.buf,
 								{ clear = true }
 							),
-							buffer = ev.buf,
+							buf = ev.buf,
 							callback = function()
 								if vim.g.autoformat then
 									format_buffer(ev.buf)
@@ -320,7 +320,7 @@ return {
 
 					-- Buffer local mappings.
 					-- See `:help vim.lsp.*`
-					local opts = { buffer = ev.buf, silent = true }
+					local opts = { buf = ev.buf, silent = true }
 
 					if client and client:supports_method("textDocument/hover", ev.buf) then
 						opts.desc = "Hover Documentation"
