@@ -16,6 +16,7 @@ return {
 				"css",
 				"dockerfile",
 				"go",
+				"gotmpl",
 				"html",
 				"java",
 				"javascript",

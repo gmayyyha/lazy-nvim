@@ -8,7 +8,6 @@ return {
 			{
 				mode = { "n", "v" },
 				{ "<leader>c", group = "code" },
-				{ "<leader>C", group = "cscope" },
 				{ "<leader>f", group = "file/find" },
 				{ "<leader>g", group = "git" },
 				{ "<leader>h", group = "git hunks" },

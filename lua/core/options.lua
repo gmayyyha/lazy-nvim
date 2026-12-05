@@ -22,6 +22,27 @@ opt.undofile = true
 -- Preserve buffer-local filetype and highlighting options across sessions.
 opt.sessionoptions:append("localoptions")
 
+-- Register compound filetypes used by gopls, marksman, and yamlls.
+vim.filetype.add({
+	extension = {
+		gohtmltmpl = "gotmpl",
+		gotexttmpl = "gotmpl",
+		gotmpl = "gotmpl",
+		mdx = "markdown.mdx",
+	},
+	filename = {
+		[".gitlab-ci.yaml"] = "yaml.gitlab",
+		[".gitlab-ci.yml"] = "yaml.gitlab",
+		["compose.yaml"] = "yaml.docker-compose",
+		["compose.yml"] = "yaml.docker-compose",
+		["docker-compose.yaml"] = "yaml.docker-compose",
+		["docker-compose.yml"] = "yaml.docker-compose",
+	},
+	pattern = {
+		[".*/charts?/.*/values%.ya?ml"] = "yaml.helm-values",
+	},
+})
+
 opt.wrap = false
 
 -- search settings
