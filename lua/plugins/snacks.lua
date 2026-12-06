@@ -150,7 +150,12 @@ local function goto_definition()
 
 	local ok_tags, tags = pcall(vim.fn.taglist, "^" .. vim.pesc(word) .. "$")
 	if ok_tags and tags and #tags > 0 then
-		return vim.cmd("tjump " .. word)
+		return Snacks.picker.tags({
+			title = "Definitions (" .. word .. ")",
+			search = "^" .. vim.pesc(word) .. "$",
+			auto_confirm = true,
+			jump = { tagstack = true, reuse_win = true },
+		})
 	end
 
 	pcall(vim.cmd, "normal! gd")
@@ -578,6 +583,11 @@ return {
 		-- LSP & Symbol Navigation
 		{
 			"gd",
+			goto_definition,
+			desc = "Goto Definition",
+		},
+		{
+			"<C-]>",
 			goto_definition,
 			desc = "Goto Definition",
 		},
