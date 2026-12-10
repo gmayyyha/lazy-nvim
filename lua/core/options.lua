@@ -11,6 +11,7 @@ opt.relativenumber = true
 opt.number = true
 
 opt.title = true
+opt.updatetime = 500 -- Update current-line diagnostics promptly via CursorHold
 
 -- tabs & indentation
 opt.smartindent = true
